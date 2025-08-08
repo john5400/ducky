@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulador Rubber Ducky MATRIX</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    overflow: hidden;
+    height: 100%;
+    font-family: monospace;
+    color: #00ff00;
+  }
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+  #terminal {
+    position: relative;
+    z-index: 1;
+    white-space: pre-wrap;
+    padding: 20px;
+    line-height: 1.4;
+  }
+  .cursor {
+    display: inline-block;
+    width: 10px;
+    background-color: #00ff00;
+    animation: blink 0.8s infinite;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    50.1%, 100% { opacity: 0; }
+  }
+  .glitch {
+    color: red;
+    text-shadow: 1px 0 #0f0, -1px 0 #0f0;
+    animation: glitchAnim 0.2s infinite;
+  }
+  @keyframes glitchAnim {
+    0% { transform: translate(0,0); }
+    20% { transform: translate(-1px, 1px); }
+    40% { transform: translate(-1px, -1px); }
+    60% { transform: translate(1px, 1px); }
+    80% { transform: translate(1px, -1px); }
+    100% { transform: translate(0,0); }
+  }
+  .flash {
+    animation: flashAnim 0.2s 3;
+  }
+  @keyframes flashAnim {
+    0%, 100% { background-color: black; }
+    50% { background-color: white; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div id="terminal"></div><span class="cursor"></span>
+
+<script>
+// ==== Efecto lluvia Matrix ====
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*()*&^%";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#0F0";
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = letters.charAt(Math.floor(Math.random() * letters.length));
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 35);
+
+// ==== Texto de hack ====
+const texto = [
+  "Accediendo al sistema...\n",
+  "Iniciando bypass de seguridad...\n",
+  "[█████-----] 50% completado...\n",
+  "Obteniendo información del usuario...\n",
+  "Conectado como: admin\n",
+  "Extrayendo datos confidenciales...\n",
+  "[██████████] 100% completado\n",
+  "⚠ ALERTA: Sistema detectó intrusión ⚠\n",
+  "Cerrando conexión...\n",
+  "Conexión finalizada.\n"
+];
+
+let i = 0, j = 0;
+const speed = 40;
+
+// Sonido de tecleo
+const sound = new Audio("https://www.soundjay.com/mechanical/sounds/keyboard-1.mp3");
+
+function escribir() {
+  if (i < texto.length) {
+    if (j < texto[i].length) {
+      let char = texto[i].charAt(j);
+      
+      // Detectar alertas y glitch
+      if (texto[i].includes("⚠") && j === 0) {
+        document.body.classList.add("flash");
+        setTimeout(() => document.body.classList.remove("flash"), 600);
+      }
+
+      // Reproducir sonido
+      if (char.trim() !== "") {
+        sound.currentTime = 0;
+        sound.play().catch(()=>{});
+      }
+
+      // Agregar glitch en línea de alerta
+      if (texto[i].includes("⚠")) {
+        document.getElementById("terminal").innerHTML += `<span class="glitch">${char}</span>`;
+      } else {
+        document.getElementById("terminal").innerHTML += char;
+      }
+
+      j++;
+      setTimeout(escribir, speed);
+    } else {
+      j = 0;
+      i++;
+      setTimeout(escribir, 400);
+    }
+  }
+}
+
+escribir();
+</script>
+</body>
+</html>
